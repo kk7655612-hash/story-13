@@ -1,0 +1,66 @@
+import React, { useState, useEffect } from 'react';
+import { View, Text, TextInput, FlatList, TouchableOpacity } from 'react-native';
+
+const TutorListScreen = () => {
+  const [tutors, setTutors] = useState([]);
+  const [search, setSearch] = useState('');
+  const [filterSubject, setFilterSubject] = useState('');
+  const [filterAvailability, setFilterAvailability] = useState('');
+
+  useEffect(() => {
+    // Fetch tutor data (mock API or backend)
+    fetch('https://api.example.com/tutors')
+      .then(res => res.json())
+      .then(data => setTutors(data));
+  }, []);
+
+  const filteredTutors = tutors.filter(tutor => {
+    const matchesSearch =
+      tutor.name.toLowerCase().includes(search.toLowerCase()) ||
+      tutor.subject.toLowerCase().includes(search.toLowerCase()) ||
+      tutor.location.toLowerCase().includes(search.toLowerCase());
+
+    const matchesSubject = filterSubject ? tutor.subject === filterSubject : true;
+    const matchesAvailability = filterAvailability ? tutor.availability === filterAvailability : true;
+
+    return matchesSearch && matchesSubject && matchesAvailability;
+  });
+
+  return (
+    <View style={{ flex: 1, padding: 16 }}>
+      <TextInput
+        placeholder="Search by name, subject, or location"
+        value={search}
+        onChangeText={setSearch}
+        style={{ borderWidth: 1, padding: 8, marginBottom: 12 }}
+      />
+
+      {/* Example filter buttons */}
+      <View style={{ flexDirection: 'row', marginBottom: 12 }}>
+        <TouchableOpacity onPress={() => setFilterSubject('Math')}>
+          <Text style={{ marginRight: 10 }}>Math</Text>
+        </TouchableOpacity>
+        <TouchableOpacity onPress={() => setFilterSubject('Science')}>
+          <Text style={{ marginRight: 10 }}>Science</Text>
+        </TouchableOpacity>
+        <TouchableOpacity onPress={() => setFilterAvailability('Available')}>
+          <Text>Available</Text>
+        </TouchableOpacity>
+      </View>
+
+      <FlatList
+        data={filteredTutors}
+        keyExtractor={item => item.id}
+        renderItem={({ item }) => (
+          <View style={{ padding: 12, borderBottomWidth: 1 }}>
+            <Text style={{ fontWeight: 'bold' }}>{item.name}</Text>
+            <Text>{item.subject} • {item.location}</Text>
+            <Text>{item.availability}</Text>
+          </View>
+        )}
+      />
+    </View>
+  );
+};
+
+export default TutorListScreen;
